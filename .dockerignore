@@ -1,0 +1,13 @@
+.git
+.github
+.env
+.env.*
+config/config.yaml
+config/*.local.yaml
+bin
+dist
+t3-usage-hub
+coverage.*
+*.md
+Makefile
+compose.yaml

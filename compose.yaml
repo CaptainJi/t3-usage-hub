@@ -1,0 +1,40 @@
+name: t3-usage-hub
+
+services:
+  t3-usage-hub:
+    build:
+      context: .
+      args:
+        VERSION: ${T3_USAGE_HUB_VERSION:-dev}
+        COMMIT: ${T3_USAGE_HUB_COMMIT:-local}
+        BUILD_DATE: ${T3_USAGE_HUB_BUILD_DATE:-unknown}
+    image: ${T3_USAGE_HUB_IMAGE:-t3-usage-hub:local}
+    container_name: t3-usage-hub
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${T3_USAGE_HUB_BIND:-0.0.0.0}:8318:8318"
+    volumes:
+      - ./config/config.yaml:/etc/t3-usage-hub/config.yaml:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=1m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 32m
+    pids_limit: 64
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD", "/t3-usage-hub", "healthcheck", "--url", "http://127.0.0.1:8318/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

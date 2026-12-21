@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>T3 Usage Hub</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="/assets/favicon.svg" alt="" width="40" height="40">
+        <div>
+          <h1>T3 Usage Hub</h1>
+          <p class="tagline">为 T3 Code 提供统一的用量与配额</p>
+        </div>
+      </div>
+      <div class="status-area">
+        <span id="conn-pill" class="pill pill-muted" role="status" aria-live="polite">连接中…</span>
+        <span id="updated-at" class="muted small"></span>
+      </div>
+    </header>
+
+    <section id="auth-panel" class="panel auth-panel" aria-labelledby="auth-title" hidden>
+      <div>
+        <h2 id="auth-title">需要访问令牌</h2>
+        <p class="muted">服务端已启用 Bearer 令牌。请输入 <code>T3_USAGE_HUB_TOKEN</code>，令牌只保存在当前标签页。</p>
+      </div>
+      <form id="auth-form" class="auth-form" autocomplete="off">
+        <label class="sr-only" for="token-input">Bearer 令牌</label>
+        <input id="token-input" name="token" type="password" placeholder="粘贴 Bearer 令牌" spellcheck="false" autocomplete="off" required>
+        <button type="submit" class="btn btn-primary">保存并连接</button>
+      </form>
+      <p id="auth-error" class="error-text" role="alert" hidden></p>
+    </section>
+
+    <section id="error-banner" class="banner" role="alert" hidden></section>
+
+    <section id="summary" class="summary" aria-label="概览" hidden>
+      <div class="stat">
+        <span class="stat-label">配额账户</span>
+        <strong id="stat-accounts">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">数据源在线</span>
+        <strong id="stat-sources">0 / 0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">自动刷新</span>
+        <strong id="stat-refresh">—</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">缓存保留</span>
+        <strong id="stat-stale">—</strong>
+      </div>
+    </section>
+
+    <main>
+      <section aria-labelledby="accounts-title">
+        <div class="section-head">
+          <h2 id="accounts-title">当前配额</h2>
+          <span id="stale-note" class="badge badge-warn" title="上游刷新失败时，服务端会继续提供最近一次成功读数" hidden>包含过期缓存</span>
+        </div>
+        <div id="accounts" class="card-grid"></div>
+        <div id="empty-state" class="panel empty" hidden>
+          <h3>暂时没有可用的配额数据</h3>
+          <p class="muted">请检查下方数据源状态和容器日志。此时 T3 Code 会显示 “Could not read the HTTP quota source”。</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="sources-title">
+        <div class="section-head">
+          <h2 id="sources-title">数据源</h2>
+        </div>
+        <div class="panel table-wrap">
+          <table class="sources-table">
+            <thead>
+              <tr>
+                <th scope="col">来源</th>
+                <th scope="col">状态</th>
+                <th scope="col">最近成功</th>
+                <th scope="col">耗时</th>
+                <th scope="col">错误</th>
+              </tr>
+            </thead>
+            <tbody id="sources-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="connect-title">
+        <div class="section-head">
+          <h2 id="connect-title">接入 T3 Code</h2>
+        </div>
+        <div class="panel connect-panel">
+          <div class="endpoint-row">
+            <div class="endpoint-copy">
+              <span class="muted small">端点 URL</span>
+              <code id="endpoint-url">/v1/quota</code>
+            </div>
+            <button id="copy-endpoint" type="button" class="btn">复制端点</button>
+          </div>
+          <ol class="steps">
+            <li>打开 T3 Code 的 <strong>设置 → 用量 → 配额来源</strong>，点击 <strong>添加 HTTP 配额来源</strong>。</li>
+            <li>粘贴上面的端点 URL。发起请求的是 T3 服务所在的环境，所以该环境必须能访问这个地址；同一台 Ubuntu 上可用 <code>http://127.0.0.1:8318/v1/quota</code>。</li>
+            <li>如果服务端配置了 <code>T3_USAGE_HUB_TOKEN</code>，把同一个值填到 <strong>Bearer 令牌</strong>，再点击 <strong>添加来源</strong>。</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="build-info" class="muted small">t3-usage-hub</span>
+      <nav class="footer-links" aria-label="接口">
+        <a href="/v1/quota">/v1/quota</a>
+        <a href="/api/status">/api/status</a>
+        <a href="/metrics">/metrics</a>
+        <a href="/healthz">/healthz</a>
+      </nav>
+    </footer>
+  </div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

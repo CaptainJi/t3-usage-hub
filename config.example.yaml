@@ -1,0 +1,52 @@
+# t3-usage-hub configuration.
+# Copy to config/config.yaml and adjust the labels to your liking.
+# Environment references (${NAME} or ${NAME:-default}) are expanded before validation;
+# see .env.example for the variables used below.
+
+server:
+  # Address inside the container. Publish it with T3_USAGE_HUB_BIND in .env.
+  listen: "0.0.0.0:8318"
+  # Bearer token required by /v1/quota and /api/status. Omit the line to disable auth.
+  token: "${T3_USAGE_HUB_TOKEN}"
+  # How often upstreams are polled. Allowed: 10s - 1h.
+  refresh_interval: 60s
+  # Per-upstream HTTP timeout. Allowed: 1s - 30s.
+  request_timeout: 8s
+  # After this long without a successful refresh, cached data is no longer served
+  # (0s = keep serving the last good reading forever). Allowed: 0s - 168h.
+  max_stale: 15m
+  # debug | info | warn | error
+  log_level: info
+
+sources:
+  # Any New API / One API compatible relay. Add more entries to monitor several
+  # keys; each entry becomes one account card in T3 Code.
+  - name: relay-main
+    type: newapi
+    label: "中转站 · 主力密钥"        # Optional; defaults to the relay token name.
+    base_url: "${RELAY_BASE_URL}"     # Root URL or URL ending in /v1.
+    api_key: "${RELAY_API_KEY}"
+    # window_kind: session | weekly | monthly | other (default: other)
+    window_kind: other
+    window_label: "密钥额度"
+
+  # MiniMax M Plan subscription key (5-hour + weekly windows from the official API).
+  # Set enabled: false or remove this entry if you do not use MiniMax.
+  - name: minimax-cn
+    type: minimax
+    label: "MiniMax M Plan"
+    region: cn                        # cn -> api.minimax.cn, global -> api.minimax.io
+    api_key: "${MINIMAX_API_KEY}"
+    session_label: "5 小时窗口"
+    weekly_label: "每周窗口"
+    # base_url: "https://api.minimax.cn"   # Optional custom origin/proxy.
+
+  # Example: a second MiniMax key on the international site.
+  # - name: minimax-global
+  #   type: minimax
+  #   enabled: false
+  #   label: "MiniMax Global"
+  #   region: global
+  #   api_key: "${MINIMAX_GLOBAL_API_KEY:-}"
+  #   session_label: "5-hour window"
+  #   weekly_label: "Weekly window"

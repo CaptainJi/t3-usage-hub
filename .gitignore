@@ -1,0 +1,14 @@
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+config/config.yaml
+config/*.local.yaml
+!config/.gitkeep
+
+# Build artifacts
+/bin/
+/dist/
+/t3-usage-hub
+*.out
+coverage.*
