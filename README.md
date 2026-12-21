@@ -62,6 +62,7 @@ cd t3-usage-hub
 cp .env.example .env
 mkdir -p config
 cp config.example.yaml config/config.yaml
+chmod 644 config/config.yaml   # 容器以非 root 用户 65532 读取该文件
 
 # 1) 生成访问令牌，写入 .env 的 T3_USAGE_HUB_TOKEN
 openssl rand -hex 24
@@ -388,6 +389,10 @@ Scale 档位只有每周额度，官方接口会把 5 小时窗口标记为 `cur
 **修改配置后没生效**
 
 `config/config.yaml` 只在启动时读取，修改后执行 `docker compose up -d --force-recreate`；`.env` 改动同样需要重建容器。
+
+**容器反复重启，日志显示 `read config /etc/t3-usage-hub/config.yaml: permission denied`**
+
+容器以非 root 用户 `65532` 运行，绑定的 `config/config.yaml` 必须对该用户可读（默认 `cp` 出来的 `644` 即可）。如果手动改成过 `600`，执行 `chmod 644 config/config.yaml` 后再 `docker compose up -d --force-recreate`。`.env` 是由 Docker Compose 在宿主机读取的，可以保持 `600`。
 
 ## 协议参考
 
